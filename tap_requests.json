@@ -1,0 +1,54 @@
+{
+  "score": {"draft_id":"tap-study","title":"两拍回击练习","bars":[{"meter":"4/4","beats":4}],"beat_length":4},
+  "cases": [
+    {
+      "name":"overlap",
+      "practice":{"first_beat":3,"tolerance":3},
+      "steps":[
+        {"path":"/local","body":{"action":"advance","at":8},"expect":{"cues":[{"at":"0"},{"at":"4"},{"at":"8"}]}},
+        {"path":"/taps","body":{"seq":2,"at":9},"expect":{"seq":2,"at":"9"}},
+        {"path":"/tap-seal","body":{"through":11,"last_seq":2},"expect":{"state":"pending"}},
+        {"path":"/feedback","body":{"beat":3},"expect":{"state":"pending","receipt":null}},
+        {"path":"/close","body":{"close_id":"$close_id"},"expect":{"state":"waiting","book_id":null,"book":null}},
+        {"path":"/taps","body":{"seq":1,"at":6},"expect":{"seq":1,"at":"6"}},
+        {"path":"/tap-seal","body":{"through":"22/2","last_seq":2},"expect":{"through":"11","last_seq":2,"state":"complete"}},
+        {"path":"/feedback","body":{"beat":3},"save":"first","expect":{"run_id":"$run_id","beat":3,"state":"hit","receipt":{"cue_seq":3,"seal":{"through":"11","last_seq":2}}},"by_policy":{"immediate":{"receipt":{"tap_fixed":true,"tap_seq":2}},"joint":{"receipt":{"tap_fixed":false,"tap_seq":null}}}},
+        {"restart":true},
+        {"path":"/open","body":{"edition_id":"$edition_id","opening_id":"$opening_id","tap_practice":{"first_beat":3,"tolerance":"6/2"}},"expect":{"run_id":"$run_id"}},
+        {"path":"/open","body":{"edition_id":"$edition_id","opening_id":"$opening_id","tap_practice":{"first_beat":3,"tolerance":2}},"status":409},
+        {"path":"/taps","body":{"seq":2,"at":"18/2"},"expect":{"seq":2,"at":"9"}},
+        {"path":"/taps","body":{"seq":2,"at":10},"status":409},
+        {"path":"/taps","body":{"seq":3,"at":11},"status":409},
+        {"path":"/feedback","body":{"beat":3},"same_as":"$first"},
+        {"path":"/local","body":{"action":"advance","at":12},"expect":{"cues":[{"at":"12","beat":4}]}},
+        {"path":"/feedback","body":{"beat":4},"expect":{"state":"pending","receipt":null}},
+        {"path":"/tap-seal","body":{"through":15,"last_seq":2},"expect":{"state":"complete"}},
+        {"path":"/feedback","body":{"beat":4},"save":"second","expect":{"run_id":"$run_id","beat":4,"receipt":{"cue_seq":4,"seal":{"through":"15","last_seq":2},"tap_fixed":true}},"by_policy":{"immediate":{"state":"miss","receipt":{"tap_seq":null}},"joint":{"state":"hit","receipt":{"tap_seq":2}}}},
+        {"path":"/feedback","body":{"beat":3},"same_as":"$first"},
+        {"path":"/close","body":{"close_id":"$close_id"},"save":"closed","expect":{"state":"closed","book":{"tap_practice":{"first_beat":3,"tolerance":"3","policy":"$policy","feedback":["$first","$second"]}}},"by_policy":{"immediate":{"book":{"tap_practice":{"tap_seqs":[2,null]}}},"joint":{"book":{"tap_practice":{"tap_seqs":[1,2]}}}}},
+        {"restart":true},
+        {"method":"GET","path":"/book","body":{"book_id":"$closed.book_id"},"same_as":"$closed.book"},
+        {"path":"/feedback","body":{"beat":3},"same_as":"$first"}
+      ]
+    },
+    {
+      "name":"paused",
+      "practice":{"first_beat":3,"tolerance":1},
+      "steps":[
+        {"path":"/local","body":{"action":"pause","at":3}},
+        {"path":"/local","body":{"action":"resume","at":7}},
+        {"path":"/local","body":{"action":"advance","at":12},"expect":{"cues":[{"at":"8","beat":2},{"at":"12","beat":3}]}},
+        {"path":"/taps","body":{"seq":1,"at":8}},
+        {"path":"/taps","body":{"seq":2,"at":12}},
+        {"path":"/tap-seal","body":{"through":13,"last_seq":2},"expect":{"state":"complete"}},
+        {"path":"/feedback","body":{"beat":3},"save":"first","expect":{"state":"hit","receipt":{"cue_seq":3,"seal":{"through":"13","last_seq":2}}},"by_policy":{"immediate":{"receipt":{"tap_fixed":true,"tap_seq":2}},"joint":{"receipt":{"tap_fixed":false,"tap_seq":null}}}},
+        {"path":"/close","body":{"close_id":"$close_id"},"expect":{"state":"waiting","book_id":null,"book":null}},
+        {"path":"/local","body":{"action":"advance","at":16},"expect":{"cues":[{"at":"16","beat":4}]}},
+        {"path":"/taps","body":{"seq":3,"at":17}},
+        {"path":"/tap-seal","body":{"through":17,"last_seq":3},"expect":{"state":"complete"}},
+        {"path":"/feedback","body":{"beat":4},"save":"second","expect":{"state":"hit","receipt":{"cue_seq":4,"seal":{"through":"17","last_seq":3},"tap_fixed":true,"tap_seq":3}}},
+        {"path":"/close","body":{"close_id":"$close_id"},"expect":{"state":"closed","book":{"tap_practice":{"policy":"$policy","feedback":["$first","$second"],"tap_seqs":[2,3]}}}}
+      ]
+    }
+  ]
+}
